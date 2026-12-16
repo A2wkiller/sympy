@@ -1230,7 +1230,12 @@ class Ei(DefinedFunction):
         return li(exp(z))
 
     def _eval_rewrite_as_Si(self, z, **kwargs):
-        if z.is_negative:
+        # For a negative real argument the principal value of Ei is the
+        # average over the branch cut, so the +I*pi that Chi carries there has
+        # to come back out.  A polar-lifted argument is a one-sided limit, not
+        # a point on the cut: Chi already returns the branch term for it and
+        # subtracting again would drop it.
+        if z.is_negative and not z.has(exp_polar):
             return Shi(z) + Chi(z) - I*pi
         else:
             return Shi(z) + Chi(z)

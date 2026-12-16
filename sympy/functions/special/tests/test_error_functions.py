@@ -502,8 +502,18 @@ def test_expint():
         z**2/4 + z**3/18 - z**4/96 + z**5/600 + O(z**6)
 
     assert expint(4, z).series(z) == Rational(1, 3) - z/2 + z**2/2 + \
-        z**3*(log(z)/6 - Rational(11, 36) + EulerGamma/6 - I*pi/6) - z**4/24 + \
+        z**3*(log(z)/6 - Rational(11, 36) + EulerGamma/6) - z**4/24 + \
         z**5/240 + O(z**6)
+
+    # Ei of a polar-lifted negative argument is a one-sided limit, so its
+    # series has to keep the I*pi branch term that Chi supplies for it; expint
+    # then subtracts that term again in its rewrite, which used to leave a
+    # spurious -I*pi in the series of a real function.
+    xp = Symbol('xp', positive=True)
+    assert Ei(xp*exp_polar(I*pi)).series(xp, 0, 3) == \
+        log(xp) + I*pi + EulerGamma - xp + xp**2/4 + O(xp**3)
+    assert expint(2, xp).series(xp, 0, 3) == \
+        1 + xp*(EulerGamma + log(xp) - 1) - xp**2/2 + O(xp**3)
 
     assert expint(n, x).series(x, oo, n=3) == \
         (n*(n + 1)/x**2 - n/x + 1 + O(x**(-3), (x, oo)))*exp(-x)/x
