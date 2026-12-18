@@ -422,6 +422,9 @@ def test_IdentityFunction():
     assert Lambda(x, 2*x) is not S.IdentityFunction
     assert Lambda((x, y), x) is not S.IdentityFunction
     assert Lambda(x,x).bound_symbols[0] == x
+    # The singleton has no args, so evalf must not index into them.
+    assert Lambda(x, x).evalf() is S.IdentityFunction
+    assert S.IdentityFunction.n(3) is S.IdentityFunction
 
 
 def test_Lambda_symbols():

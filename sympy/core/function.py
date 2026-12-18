@@ -2203,6 +2203,10 @@ class Lambda(Expr):
         return expr
 
     def _eval_evalf(self, prec):
+        # IdentityFunction is a singleton Lambda with no args, so it has no
+        # signature and body to evaluate and is its own numeric value.
+        if not self.args:
+            return self
         return self.func(self.args[0], self.args[1].evalf(n=prec_to_dps(prec)))
 
 
